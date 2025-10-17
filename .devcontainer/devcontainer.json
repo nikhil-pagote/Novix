@@ -1,0 +1,39 @@
+{
+  "name": "RISC-V OS Development Environment",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  
+  // Configure tool-specific properties
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools", 
+        "ms-python.python",
+        "ms-vscode.hexeditor"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+
+  // Use 'postCreateCommand' to run commands after the container is created
+  "postCreateCommand": "chmod +x /workspaces/novix-video-tutorial/.devcontainer/container_setup.sh && bash /workspaces/novix-video-tutorial/.devcontainer/container_setup.sh",
+
+  // Configure container user
+  "remoteUser": "vscode",
+
+  // Mount the workspace
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/novix-video-tutorial,type=bind,consistency=cached",
+  "workspaceFolder": "/workspaces/novix-video-tutorial",
+
+  // Keep container running
+  "shutdownAction": "stopContainer",
+
+  // Add capability for debugging and system-level operations
+  "capAdd": ["SYS_PTRACE"],
+  "securityOpt": ["seccomp=unconfined"]
+}
