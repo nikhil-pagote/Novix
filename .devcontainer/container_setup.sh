@@ -17,7 +17,7 @@ echo ">>> Step 2: VSCode extensions will be installed automatically by devcontai
 echo ">>> Step 4: Build RISC-V toolchain"
 mkdir -p /home/vscode/opt
 if [ ! -d "$RISCV_DIR" ]; then
-  cd /home/vscode
+  cd /workspaces/novix-video-tutorial
   git clone https://github.com/riscv/riscv-gnu-toolchain.git
   cd riscv-gnu-toolchain
   ./configure --prefix=$RISCV_DIR --with-arch=rv64gc --with-abi=lp64d
