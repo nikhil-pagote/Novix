@@ -1,24 +1,7 @@
-FROM ubuntu:22.04
+FROM mcr.microsoft.com/devcontainers/base:ubuntu-22.04
 
 # Avoid prompts from apt
 ENV DEBIAN_FRONTEND=noninteractive
-
-# Update and install basic system packages
-RUN apt-get update && apt-get install -y \
-    sudo \
-    curl \
-    wget \
-    git \
-    vim \
-    nano \
-    ca-certificates \
-    gnupg \
-    lsb-release \
-    && rm -rf /var/lib/apt/lists/*
-
-# Create a non-root user with sudo access
-RUN useradd -m -s /bin/bash vscode && \
-    echo "vscode ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
 # Install development tools and dependencies needed for RISC-V toolchain
 RUN apt-get update && apt-get install -y \
@@ -48,8 +31,6 @@ RUN apt-get update && apt-get install -y \
     git \
     python3 \
     python3-pip \
-    socat \
-    qemu-system-misc \
     gdb-multiarch \
     && rm -rf /var/lib/apt/lists/*
 
@@ -57,8 +38,17 @@ RUN apt-get update && apt-get install -y \
 ENV HOME=/home/vscode
 ENV SHELL=/bin/bash
 
-# Set the default working directory
-WORKDIR /home/vscode
+# Reset DEBIAN_FRONTEND
+ENV DEBIAN_FRONTEND=dialog
+
+# Set default user (vscode user already exists in base image)
+USER vscode
+
+# Install Zig 0.16.0-dev
+RUN wget https://ziglang.org/builds/zig-x86_64-linux-0.16.0-dev.747+493ad58ff.tar.xz \
+    && tar -xvf zig-x86_64-linux-0.16.0-dev.747+493ad58ff.tar.xz \
+    && rm zig-x86_64-linux-0.16.0-dev.747+493ad58ff.tar.xz \
+    && mv zig-x86_64-linux-0.16.0-dev.747+493ad58ff zig
 
 # Reset DEBIAN_FRONTEND
 ENV DEBIAN_FRONTEND=dialog

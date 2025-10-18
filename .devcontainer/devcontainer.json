@@ -28,6 +28,7 @@
 
   // Mount the workspace
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/novix-video-tutorial,type=bind,consistency=cached",
+  // "workspaceFolder": "/home/vscode",
   "workspaceFolder": "/workspaces/novix-video-tutorial",
 
   // Keep container running
