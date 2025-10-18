@@ -7,7 +7,8 @@ echo "   Running in Dev Container"
 echo "======================================="
 
 # Use container-appropriate paths
-PROJECT_DIR=/home/vscode/projects/riscv-os64
+# PROJECT_DIR=/home/vscode/projects/riscv-os64
+PROJECT_DIR=/workspaces/novix-video-tutorial
 RISCV_DIR=/home/vscode/opt/riscv
 ZIG_DIR=~/zig
 
