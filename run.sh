@@ -10,7 +10,7 @@ QEMU=qemu-system-riscv64
 #     -fno-stack-protector -ffreestanding -nostdlib -mcmodel=medany -Iinclude -I../include"
 
 # Using Zig
-ZIG=~/zig/zig
+ZIG=/opt/zig/zig
 TARGET=riscv64-freestanding
 CFLAGS="-std=c11 -O2 -g -Wall -Wextra \
     -fno-stack-protector -ffreestanding -nostdlib -mcmodel=medany -Iinclude -I../include"

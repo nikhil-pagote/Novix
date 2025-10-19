@@ -1,4 +1,4 @@
-#include "kernel.h"
+#include "../include/kernel.h"
 
 #define UART0_BASE 0x10000000UL
 #define UART0_THR (*(volatile unsigned char *)(UART0_BASE + 0x00))

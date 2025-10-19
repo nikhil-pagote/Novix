@@ -31,6 +31,12 @@
   // "workspaceFolder": "/home/vscode",
   "workspaceFolder": "/workspaces/novix-video-tutorial",
 
+  // Share git credentials from host
+  "mounts": [
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.gitconfig,target=/home/vscode/.gitconfig,type=bind,consistency=cached",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/home/vscode/.ssh,type=bind,consistency=cached"
+  ],
+
   // Keep container running
   "shutdownAction": "stopContainer",
 

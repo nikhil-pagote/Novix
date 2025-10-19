@@ -7,14 +7,70 @@ echo "   Running in Dev Container"
 echo "======================================="
 
 # Use container-appropriate paths
-# PROJECT_DIR=/home/vscode/projects/riscv-os64
-PROJECT_DIR=/workspaces/novix-video-tutorial
+PROJECT_DIR=/home/vscode/projects/riscv-os64
 RISCV_DIR=/home/vscode/opt/riscv
-ZIG_DIR=~/zig
 
-echo ">>> Step 1: Packages already installed via Dockerfile"
+echo ">>> Step 1: Install all required development packages"
+echo ">>> Installing after container start to avoid Ubuntu mirror issues during build"
+export DEBIAN_FRONTEND=noninteractive
 
-echo ">>> Step 2: VSCode extensions will be installed automatically by devcontainer"
+# Update package lists with retries
+echo "Updating package lists..."
+for i in {1..5}; do
+    sudo apt --fix-broken install
+    sudo apt-get update && break || { echo "Retry $i/5..."; sleep 10; }
+done
+
+# Install packages in smaller groups with retries to handle transient failures
+echo "Installing build tools..."
+for i in {1..3}; do
+    sudo apt --fix-broken install
+    sudo apt-get install -y --fix-missing \
+        autoconf automake autotools-dev build-essential make cmake git && break || sleep 10
+done
+
+echo "Installing compiler tools..."
+for i in {1..3}; do
+    sudo apt --fix-broken install
+    sudo apt-get install -y --fix-missing \
+        gcc g++ clang llvm lld gawk bison flex && break || sleep 10
+done
+
+echo "Installing libraries..."
+for i in {1..3}; do
+    sudo apt --fix-broken install
+    sudo apt-get install -y --fix-missing \
+        libmpc-dev libmpfr-dev libgmp-dev zlib1g-dev libexpat-dev && break || sleep 10
+done
+
+echo "Installing additional tools..."
+for i in {1..3}; do
+    sudo apt --fix-broken install
+    sudo apt-get install -y --fix-missing \
+        texinfo gperf libtool patchutils bc python3 python3-pip gdb-multiarch && break || sleep 10
+done
+
+echo "Installing QEMU and socat (may take longer)..."
+for i in {1..3}; do
+    sudo apt --fix-broken install
+    sudo apt-get install -y --fix-missing socat qemu-system-misc && break || { echo "Retry $i/3..."; sleep 15; }
+done
+
+echo ">>> Step 2: Install Zig 0.16.0-dev"
+if [ ! -d "/opt/zig" ]; then
+    echo "Downloading and installing Zig..."
+    cd /tmp
+    wget https://ziglang.org/builds/zig-x86_64-linux-0.16.0-dev.747+493ad58ff.tar.xz
+    sudo tar -xf zig-x86_64-linux-0.16.0-dev.747+493ad58ff.tar.xz -C /opt
+    sudo mv /opt/zig-x86_64-linux-0.16.0-dev.747+493ad58ff /opt/zig
+    sudo chmod -R 755 /opt/zig
+    rm zig-x86_64-linux-0.16.0-dev.747+493ad58ff.tar.xz
+fi
+
+echo ">>> Step 3: Verify installations"
+zig version || echo "Warning: Zig not found"
+gcc --version | head -n1
+clang --version | head -n1
 
 echo ">>> Step 4: Build RISC-V toolchain"
 mkdir -p /home/vscode/opt
@@ -28,9 +84,9 @@ fi
 
 echo ">>> Step 5: Update PATH"
 if ! grep -q "$RISCV_DIR/bin" /home/vscode/.bashrc; then
-  echo "export PATH=$RISCV_DIR/bin:$ZIG_DIR:\$PATH" >> /home/vscode/.bashrc
+  echo "export PATH=$RISCV_DIR/bin:/opt/zig:\$PATH" >> /home/vscode/.bashrc
 fi
-export PATH=$RISCV_DIR/bin:$ZIG_DIR:$PATH
+export PATH=$RISCV_DIR/bin:/opt/zig:$PATH
 
 echo ">>> Step 6: Create project directory on $PROJECT_DIR"
 mkdir -p $PROJECT_DIR
